@@ -45,6 +45,8 @@ item-link tooltips also show the difference from your equipped gear; positive
 is higher, negative is lower.
 Rings and trinkets are compared against each equipped slot. Weapon scores
 account for weapon DPS and speed where the selected profile has weights.
+AtlasLoot item and profession tooltips also attempt to compare equipment,
+including the crafted item where AtlasLoot or the client exposes it.
 
 Recipe item tooltips attempt to compare the crafted equipment, including when
 the profession is not trained. This is experimental: it relies on the Forever

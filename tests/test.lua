@@ -344,6 +344,38 @@ GameTooltip.info = nil
 GameTooltip.lines, GameTooltip.colors = {}, {}
 TooltipDataProcessor.callback(GameTooltip, { type = Enum.TooltipDataType.Item, hyperlink = "enchant:200", lines = {} })
 assert(table.concat(GameTooltip.lines, "\n"):find("Chest: 9.00 points (+0.00)", 1, true))
+AtlasLootTooltip = {
+    AddLine = GameTooltip.AddLine,
+    GetProcessingTooltipInfo = GameTooltip.GetProcessingTooltipInfo,
+    GetOwner = function(self) return self.owner end,
+}
+local atlasOwner = { __atlaslootinfo = {}, SpellID = 200, ItemID = 10 }
+AtlasLootTooltip.owner = atlasOwner
+AtlasLootTooltip.info = { getterName = "GetItemByID", getterArgs = { 10 } }
+AtlasLootTooltip.lines, AtlasLootTooltip.colors = {}, {}
+TooltipDataProcessor.callback(AtlasLootTooltip, { id = 10 })
+assert(table.concat(AtlasLootTooltip.lines, "\n"):find("Chest: 9.00 points (+0.00)", 1, true))
+AtlasLootTooltip.info = { getterName = "GetSpellByID", getterArgs = { 200 } }
+AtlasLootTooltip.lines, AtlasLootTooltip.colors = {}, {}
+TooltipDataProcessor.callback(AtlasLootTooltip, { type = Enum.TooltipDataType.Spell, lines = {} })
+local atlasRecipe = table.concat(AtlasLootTooltip.lines, "\n")
+assert(atlasRecipe:find("Crafted item: Item item:10", 1, true), atlasRecipe)
+assert(atlasRecipe:find("Chest: 9.00 points (+0.00)", 1, true), atlasRecipe)
+atlasOwner.ItemID = nil
+AtlasLootTooltip.lines, AtlasLootTooltip.colors = {}, {}
+TooltipDataProcessor.callback(AtlasLootTooltip, { type = Enum.TooltipDataType.Spell, lines = {} })
+assert(table.concat(AtlasLootTooltip.lines, "\n"):find("Chest: 9.00 points (+0.00)", 1, true))
+GameTooltip.GetOwner = function() return atlasOwner end
+GameTooltip.info = { getterName = "GetSpellByID", getterArgs = { 200 } }
+GameTooltip.lines, GameTooltip.colors = {}, {}
+TooltipDataProcessor.callback(GameTooltip, { type = Enum.TooltipDataType.Spell, lines = {} })
+assert(table.concat(GameTooltip.lines, "\n"):find("Chest: 9.00 points (+0.00)", 1, true))
+atlasOwner.SpellID = 201
+GameTooltip.lines = {}
+TooltipDataProcessor.callback(GameTooltip, { type = Enum.TooltipDataType.Spell, lines = {} })
+assert(#GameTooltip.lines == 0)
+GameTooltip.GetOwner, GameTooltip.info = nil, nil
+AtlasLootTooltip = nil
 local unsupportedTooltip = {
     GetProcessingTooltipInfo = function() error("Unsupported tooltip must not be inspected") end,
     AddLine = function() error("Unsupported tooltip must not be scored") end,

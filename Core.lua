@@ -244,6 +244,12 @@ local function getLink(tooltip, data)
         end
     end
     if not secret(info) and type(info) == "table" and not secret(info.getterName)
+        and info.getterName == "GetItemByID" and not secret(info.getterArgs)
+        and type(info.getterArgs) == "table" then
+        local id = info.getterArgs[1]
+        if not secret(id) and type(id) == "number" and id > 0 then return "item:" .. id end
+    end
+    if not secret(info) and type(info) == "table" and not secret(info.getterName)
         and info.getterName == "GetMerchantItem" and not secret(info.getterArgs)
         and type(info.getterArgs) == "table" and type(GetMerchantItemLink) == "function" then
         local index = info.getterArgs[1]
@@ -680,9 +686,17 @@ local comparedGetters = {
     GetTradeTargetItem = true, GetGuildBankItem = true, GetItemKey = true,
 }
 
+local function atlasLootOwner(tooltip)
+    if type(tooltip.GetOwner) ~= "function" then return nil end
+    local owner = tooltip:GetOwner()
+    if secret(owner) or not owner then return nil end
+    if owner.__atlaslootinfo or (owner.obj and owner.obj.__atlaslootinfo) then return owner end
+end
+
 local function itemComparison(tooltip, location, candidateScore, weights, recipe, candidate)
     if not recipe and tooltip ~= ItemRefTooltip then
-        if tooltip ~= GameTooltip or type(tooltip.GetProcessingTooltipInfo) ~= "function" then return nil end
+        if tooltip ~= GameTooltip and tooltip ~= _G.AtlasLootTooltip then return nil end
+        if type(tooltip.GetProcessingTooltipInfo) ~= "function" then return nil end
         local info = tooltip:GetProcessingTooltipInfo()
         if secret(info) or type(info) ~= "table" or secret(info.getterName) then
             return nil
@@ -934,8 +948,26 @@ addon:SetScript("OnEvent", function(_, event, name)
     TooltipDataProcessor.AddTooltipPostCall(TooltipDataProcessor.AllTypes, function(tooltip, data)
         if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip
             and tooltip ~= ShoppingTooltip1 and tooltip ~= ShoppingTooltip2
-            and tooltip ~= ItemRefShoppingTooltip1 and tooltip ~= ItemRefShoppingTooltip2 then return end
+            and tooltip ~= ItemRefShoppingTooltip1 and tooltip ~= ItemRefShoppingTooltip2
+            and tooltip ~= _G.AtlasLootTooltip then return end
         if secret(data) or type(data) ~= "table" then return end
+        local owner = (tooltip == GameTooltip or tooltip == _G.AtlasLootTooltip) and atlasLootOwner(tooltip)
+        local atlasInfo = owner and type(tooltip.GetProcessingTooltipInfo) == "function"
+            and tooltip:GetProcessingTooltipInfo()
+        if owner and not secret(data.type) and data.type == Enum.TooltipDataType.Spell
+            and not secret(atlasInfo) and type(atlasInfo) == "table"
+            and not secret(atlasInfo.getterName) and atlasInfo.getterName == "GetSpellByID"
+            and not secret(atlasInfo.getterArgs) and type(atlasInfo.getterArgs) == "table" then
+            local spellID = atlasInfo.getterArgs[1]
+            if not secret(spellID) and type(spellID) == "number" and spellID > 0
+                and not secret(owner.SpellID) and owner.SpellID == spellID then
+                local itemID = owner.ItemID
+                local result = not secret(itemID) and type(itemID) == "number" and itemID > 0
+                    and ("item:" .. itemID) or linkedRecipeResult(spellID, data)
+                if result then compare(tooltip, data, result) end
+            end
+            return
+        end
         local recipeID = recipeHyperlink(tooltip, data)
         if recipeID and recipeID > 0 then
             local result = linkedRecipeResult(recipeID, data)
