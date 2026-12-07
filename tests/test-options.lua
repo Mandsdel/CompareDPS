@@ -28,6 +28,7 @@ for _, name in ipairs({
     "SetFrameStrata", "SetClampedToScreen", "SetAllPoints", "SetColorTexture",
     "SetTexCoord", "SetHighlightTexture", "RegisterForClicks",
     "SetJustifyH", "SetAutoFocus", "ClearFocus", "SetFocus", "RegisterEvent", "SetTextColor",
+    "SetMovable", "EnableMouse", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
 }) do methods[name] = function() end end
 function CreateFrame(kind, name, parent, template)
     local frame = setmetatable({
@@ -96,6 +97,10 @@ end
 assert(windowTitle and windowTitle.point[1] == "CENTER")
 assert(windowTitle.point[2].texture == "Interface\\DialogFrame\\UI-DialogBox-Header")
 assert(windowTitle.point[3] == "TOP" and windowTitle.point[4] == 0 and windowTitle.point[5] == -20)
+local optionsWindow = dropdown.parent
+assert(optionsWindow.scripts.OnDragStart and optionsWindow.scripts.OnDragStop)
+optionsWindow.scripts.OnDragStart(optionsWindow)
+optionsWindow.scripts.OnDragStop(optionsWindow)
 local settingsDropdown
 for _, frame in ipairs(frames) do
     if frame.parent == registeredPanel and frame.template == "UIPanelButtonTemplate"
