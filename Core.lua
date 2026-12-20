@@ -283,6 +283,16 @@ local function itemLocation(link)
     return location
 end
 
+local function isProtectionTwoHandReplacement(location)
+    if location ~= "INVTYPE_2HWEAPON" or CompareDPSDB.profile ~= "protection" then return false end
+    local _, class = UnitClass("player")
+    if secret(class) or class ~= "WARRIOR" then return false end
+    local main = GetInventoryItemLink("player", 16)
+    local offhand = GetInventoryItemLink("player", 17)
+    if secret(main) or secret(offhand) or not main or not offhand then return false end
+    return itemLocation(main) ~= "INVTYPE_2HWEAPON" and itemLocation(offhand) == "INVTYPE_SHIELD"
+end
+
 local function recipeResult(link, data)
     if secret(data) or type(data) ~= "table" or secret(data.lines) or type(data.lines) ~= "table" then
         data = link and C_TooltipInfo.GetHyperlink(link)
@@ -773,7 +783,11 @@ local function itemComparison(tooltip, location, candidateScore, weights, recipe
         local formatted = string.format("%+.2f", delta)
         local color
         if formatted ~= "+0.00" and formatted ~= "-0.00" then
-            color = delta > 0 and "ff40ff40" or "ffff4040"
+            if delta > 0 and isProtectionTwoHandReplacement(location) then
+                color = "ffffd000"
+            else
+                color = delta > 0 and "ff40ff40" or "ffff4040"
+            end
         end
         if #slots == 2 then
             local value = color and ("|c" .. color .. formatted .. "|r") or formatted
@@ -869,6 +883,7 @@ local function compare(tooltip, data, craftedLink)
                 local r, g, b = 1, 1, 1
                 if color == "ff40ff40" then r, g, b = 0.25, 1, 0.25 end
                 if color == "ffff4040" then r, g, b = 1, 0.25, 0.25 end
+                if color == "ffffd000" then r, g, b = 1, 0.82, 0 end
                 tooltip:AddLine(string.format("%s: %.2f points%s", name, score, suffix), r, g, b, true)
             end
         end
@@ -886,6 +901,7 @@ local function compare(tooltip, data, craftedLink)
         local r, g, b = 1, 1, 1
         if color == "ff40ff40" then r, g, b = 0.25, 1, 0.25 end
         if color == "ffff4040" then r, g, b = 1, 0.25, 0.25 end
+        if color == "ffffd000" then r, g, b = 1, 0.82, 0 end
         tooltip:AddLine(string.format("%s: %.2f points%s", slotName, candidateScore, suffix), r, g, b, true)
     end
 end
