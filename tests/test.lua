@@ -133,6 +133,10 @@ local items = {
         classID = 2, subclass = 19, dps = 29, speed = 2 },
     ["item:107"] = { loc = "INVTYPE_RANGEDRIGHT", int = 0, spell = 0,
         classID = 2, subclass = 19, dps = 20, speed = 2 },
+    ["item:108"] = { loc = "INVTYPE_THROWN", int = 0, spell = 0,
+        classID = 2, subclass = 16, dps = 18, speed = 1.8 },
+    ["item:109"] = { loc = "INVTYPE_RANGEDRIGHT", int = 0, spell = 0,
+        classID = 2, subclass = 18, dps = 20, speed = 2 },
 }
 C_Item = {}
 local equipped = { [5] = "item:10", [11] = "item:2", [12] = "item:1", [16] = "item:4", [17] = "item:5" }
@@ -818,4 +822,9 @@ assert(dynamic:find("Off hand: 0.00 points (+0.00)", 1, true), dynamic)
 assert(tooltip("item:15"):find("defense rating requires a defense-skill tooltip value", 1, true))
 namespace.setDynamicWeights(false)
 assert(tooltip("item:214"):find("Off hand: 10.00 points", 1, true))
+assert(namespace.selectProfile("arms"))
+equipped[18] = "item:108"
+local thrownComparison = tooltip("item:109")
+assert(thrownComparison:find("Ranged: 0.00 points (+0.00)", 1, true), thrownComparison)
+assert(not thrownComparison:find("equipped item data unavailable", 1, true), thrownComparison)
 print("CompareDPS checks passed")

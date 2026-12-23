@@ -278,7 +278,8 @@ function addon.dynamicWeaponCheck(context, link, location, slot)
     local state = context.state
     if state.feral or state.domain == "Spell" then return nil end
     if state.domain == "Ranged" then
-        if location ~= "INVTYPE_RANGED" and location ~= "INVTYPE_RANGEDRIGHT" then return nil end
+        if location ~= "INVTYPE_RANGED" and location ~= "INVTYPE_RANGEDRIGHT"
+            and location ~= "INVTYPE_THROWN" then return nil end
         slot = 18
     else
         if location == "INVTYPE_WEAPON" then slot = slot or 16 end

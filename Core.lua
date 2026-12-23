@@ -9,7 +9,7 @@ local slotNames = {
     INVTYPE_TRINKET = "Trinket", INVTYPE_WEAPON = "Weapon",
     INVTYPE_WEAPONMAINHAND = "Main hand", INVTYPE_2HWEAPON = "Two-hand",
     INVTYPE_WEAPONOFFHAND = "Off hand", INVTYPE_HOLDABLE = "Off hand", INVTYPE_SHIELD = "Off hand",
-    INVTYPE_RANGED = "Ranged", INVTYPE_RANGEDRIGHT = "Ranged",
+    INVTYPE_RANGED = "Ranged", INVTYPE_RANGEDRIGHT = "Ranged", INVTYPE_THROWN = "Ranged",
 }
 
 local comparisonSlots = {
@@ -20,7 +20,7 @@ local comparisonSlots = {
     INVTYPE_TRINKET = { 13, 14 }, INVTYPE_WEAPON = { 16 },
     INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_2HWEAPON = { 16 },
     INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_HOLDABLE = { 17 }, INVTYPE_SHIELD = { 17 },
-    INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 },
+    INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 },
 }
 
 -- ForeverUpgrade's Forever class equipment categories.
@@ -590,7 +590,7 @@ end
 
 local function weaponKeys(location, slot)
     if location == "INVTYPE_2HWEAPON" then return "dps2h", "speed2h" end
-    if location == "INVTYPE_RANGED" or location == "INVTYPE_RANGEDRIGHT" then
+    if location == "INVTYPE_RANGED" or location == "INVTYPE_RANGEDRIGHT" or location == "INVTYPE_THROWN" then
         return "dpsRanged", "speedRanged"
     end
     if location == "INVTYPE_WEAPONOFFHAND" or (location == "INVTYPE_WEAPON" and slot == 17) then
